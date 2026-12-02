@@ -322,3 +322,160 @@ nextjs-portal {
     transition-duration: 0.001ms !important;
   }
 }
+
+/* ============================================================
+   Branded splash screen — auto-dismisses in under a second
+   ============================================================ */
+.gs-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.35rem;
+  background: #07070d;
+  /* Never intercept taps: the page is usable from the first frame */
+  pointer-events: none;
+  will-change: opacity;
+  animation: gs-splash-out 0.95s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.gs-splash__glow {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(28rem 22rem at 50% 42%, rgba(124, 58, 237, 0.32), transparent 65%),
+    radial-gradient(20rem 16rem at 50% 60%, rgba(0, 168, 255, 0.16), transparent 70%);
+}
+
+.gs-splash__mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 5rem;
+  height: 5rem;
+  animation: gs-splash-pop 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Conic ring spinner — masked into a thin circular stroke */
+.gs-splash__ring {
+  position: absolute;
+  inset: -0.6rem;
+  border-radius: 9999px;
+  background: conic-gradient(
+    from 0deg,
+    rgba(168, 85, 247, 0) 0deg,
+    rgba(168, 85, 247, 0.15) 140deg,
+    #a855f7 280deg,
+    #00a8ff 360deg
+  );
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 0);
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 0);
+  animation: gs-splash-spin 0.9s linear infinite;
+}
+
+.gs-splash__logo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 1.15rem;
+  background: linear-gradient(135deg, #7c3aed 0%, #a855f7 55%, #00a8ff 100%);
+  color: #ffffff;
+  box-shadow:
+    0 18px 48px -14px rgba(124, 58, 237, 0.95),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.gs-splash__word {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  font-family: var(--font-rajdhani), sans-serif;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: #ffffff;
+  animation: gs-splash-rise 0.6s 0.08s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.gs-splash__word span {
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.52em;
+  color: #a855f7;
+  padding-left: 0.52em;
+}
+
+.gs-splash__bar {
+  position: relative;
+  width: 6.5rem;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.gs-splash__bar span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #7c3aed, #a855f7, #00a8ff);
+  transform-origin: left center;
+  animation: gs-splash-load 0.8s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+@keyframes gs-splash-out {
+  0%,
+  52% {
+    opacity: 1;
+    visibility: visible;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@keyframes gs-splash-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes gs-splash-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes gs-splash-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes gs-splash-load {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}

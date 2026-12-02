@@ -5,6 +5,7 @@ import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { siteConfig, SITE_URL } from "@/config/siteConfig";
+import { LoadingSplash } from "@/components/site/loading-splash";
 
 const rajdhani = Rajdhani({
   variable: "--font-rajdhani",
@@ -154,9 +155,10 @@ export default function RootLayout({
       <body
         className={`${rajdhani.variable} ${jakarta.variable} antialiased`}
       >
+        <LoadingSplash />
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-gs-purple focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-white"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[110] focus:rounded-lg focus:bg-gs-purple focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-white"
         >
           Skip to main content
         </a>
