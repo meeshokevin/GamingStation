@@ -77,7 +77,52 @@ Then run the site through <https://securityheaders.com> and
   Google Fonts (self-hosted by `next/font`) and the platform script.
 - No API routes, no database, no secrets in the client bundle.
 
-## 6. Optional next steps
+## 6. Admin panel (owner only)
+
+The owner panel lives at **`/admin`** and is not linked from anywhere on the
+public site. It is excluded in `robots.txt` and served with `noindex`.
+
+**First-time setup**
+
+1. Set in `.env` (already done in the sandbox):
+   ```
+   DATABASE_URL=...        # Neon Postgres
+   BETTER_AUTH_SECRET=...  # openssl rand -base64 32
+   ADMIN_EMAIL=owner@yourdomain.com
+   ADMIN_PASSWORD=...      # min 8 characters
+   ADMIN_NAME=Owner Name
+   ```
+2. Create the tables: `bun run db:generate && bun run db:migrate`
+3. Create the owner account: `SEED_ADMIN=1 bun run db:seed`
+4. Open `/admin/login` and sign in with those credentials.
+
+**How access is locked down**
+
+- Public sign-up is disabled (`disableSignUp`); only `SEED_ADMIN=1` opens it,
+  and that flag is set only for the seed process.
+- Every admin page and server action re-checks the session and compares the
+  email to `ADMIN_EMAIL`. A different account, even if one existed, is treated
+  as signed out.
+- Sessions are HttpOnly cookies managed by Better Auth; nothing is stored in
+  `localStorage`.
+
+**Using the timer**
+
+- Fill in game, setup, players, duration and rate → **Start timer**.
+- The card counts down live; when it hits zero it turns amber and keeps
+  billing overtime at the same hourly rate.
+- **End & bill** charges actual elapsed time, rounded up to the next minute.
+- The trash button discards a session started by mistake (no bill).
+- "Completed today" and the daily total reset at midnight IST.
+
+**Deploying the admin to production**
+
+Add `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`
+(= your production URL), `ADMIN_EMAIL`, `ADMIN_PASSWORD` and `ADMIN_NAME` to
+Vercel's environment variables, then run `db:migrate` and the seed once
+against the production database.
+
+## 7. Optional next steps
 
 - **Nonce-based CSP**: replace `'unsafe-inline'` in `script-src` with a
   per-request nonce via middleware once you add any inline script.
