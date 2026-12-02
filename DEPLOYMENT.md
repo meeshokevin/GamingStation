@@ -75,7 +75,9 @@ Then run the site through <https://securityheaders.com> and
   with `noopener,noreferrer`.
 - No `dangerouslySetInnerHTML`, no `innerHTML`, no external CDN CSS/JS beyond
   Google Fonts (self-hosted by `next/font`) and the platform script.
-- No API routes, no database, no secrets in the client bundle.
+- The only server endpoints are Better Auth's own (`/api/auth/*`) and the admin
+  server actions, all session-gated. No secrets are exposed to the client
+  bundle: every key is server-only and read from `process.env`.
 
 ## 6. Admin panel (owner only)
 
@@ -115,14 +117,85 @@ public site. It is excluded in `robots.txt` and served with `noindex`.
 - The trash button discards a session started by mistake (no bill).
 - "Completed today" and the daily total reset at midnight IST.
 
+**Password reset by email**
+
+`/admin/login` has a **Forgot password?** link that emails a single-use reset
+link to `ADMIN_EMAIL` only.
+
+- Links expire after **30 minutes** and work once.
+- A successful reset signs the owner out of every device.
+- Unknown addresses get the same "check your inbox" reply, so the form never
+  reveals whether an account exists.
+- Better Auth rate-limits reset requests to 3 per minute per IP.
+
+Delivery uses Resend and needs two environment variables:
+
+```
+RESEND_API_KEY=re_...
+RESEND_FROM_EMAIL=Gaming Station <no-reply@yourdomain.com>
+```
+
+`RESEND_FROM_EMAIL` **must be on a domain verified in Resend**. Gmail, Outlook
+and other free mail domains cannot be verified, so Resend will reject them.
+Verify your domain at <https://resend.com/domains>, then use an address on it.
+
+If Resend rejects a message, the reset link is written to the server log
+(`[email] Resend rejected ... Reset link (server log only): ...`) so the owner
+is never locked out. Vercel → **Deployments → Functions → Logs** shows it.
+
 **Deploying the admin to production**
 
 Add `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`
-(= your production URL), `ADMIN_EMAIL`, `ADMIN_PASSWORD` and `ADMIN_NAME` to
-Vercel's environment variables, then run `db:migrate` and the seed once
-against the production database.
+(= your production URL), `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME`,
+`RESEND_API_KEY` and `RESEND_FROM_EMAIL` to Vercel's environment variables,
+then run `db:migrate` and the seed once against the production database.
+`ADMIN_EMAIL` must be a real inbox the owner can open — it is the only address
+that can receive reset links.
 
-## 7. Optional next steps
+## 7. Handover checklist (custom .com)
+
+Do these in order before the domain goes live.
+
+**Accounts and credentials**
+
+- [ ] `ADMIN_EMAIL` changed from the placeholder `admin@gamingstation.local`
+      to the owner's real inbox. Re-run `SEED_ADMIN=1 bun run db:seed` after
+      changing it, or sign in and change the email in the database.
+- [ ] `ADMIN_PASSWORD` set to something strong and unique; stored in a password
+      manager, not in a chat or a notes app.
+- [ ] `BETTER_AUTH_SECRET` regenerated for production
+      (`openssl rand -base64 32`) — do not reuse the sandbox value.
+- [ ] `RESEND_FROM_EMAIL` moved to an address on the verified `.com` domain.
+- [ ] A test reset email sent end to end and received in the owner's inbox.
+
+**Domain and hosting**
+
+- [ ] `NEXT_PUBLIC_SITE_URL` and `BETTER_AUTH_URL` set to `https://your-domain.com`.
+- [ ] Custom domain added in Vercel, DNS pointed, SSL issued.
+- [ ] `http://` and `www` both redirect to the canonical `https://` origin.
+- [ ] Headers re-checked on the live domain (section 3).
+- [ ] `robots.txt` allows indexing and lists the sitemap.
+- [ ] `/admin` and `/admin/login` still return `noindex` and are absent from
+      the sitemap.
+
+**Content**
+
+- [ ] Real customer reviews added to `siteConfig.testimonials` (consented).
+- [ ] `₹49/hour` rate, both phone numbers and the Instagram handle confirmed.
+- [ ] `maps.app.goo.gl` short link set as `siteConfig.location.directionsUrl`.
+- [ ] `public/og-image.png` replaced with a real photo card if desired.
+- [ ] GTA 6 pre-booking wording checked against the actual release plan.
+
+**Operations**
+
+- [ ] Neon database on a paid/branch-protected plan with automatic backups.
+- [ ] Vercel project owner transferred to the client's account, or the client
+      added as a member, so they control billing and DNS.
+- [ ] Uptime check on `/` and a reminder to review `Completed today` daily.
+- [ ] Owner walked through: sign in, start/end a session, change password,
+      forgot password.
+
+## 8. Optional next steps
 
 - **Nonce-based CSP**: replace `'unsafe-inline'` in `script-src` with a
   per-request nonce via middleware once you add any inline script.
