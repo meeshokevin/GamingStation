@@ -8,6 +8,7 @@ import { siteConfig } from "@/config/siteConfig";
 import { SignOutButton } from "@/components/admin/sign-out-button";
 import { StartSessionForm } from "@/components/admin/start-session-form";
 import { SessionCard } from "@/components/admin/session-card";
+import { ChangePasswordCard } from "@/components/admin/change-password-card";
 import { BrandLogo } from "@/components/site/primitives";
 
 /** Start of the current day in India Standard Time, as a UTC Date. */
@@ -317,6 +318,25 @@ export default async function AdminDashboardPage() {
             </div>
           )}
         </section>
+
+        <div className="mt-8 grid gap-5 lg:grid-cols-2">
+          <ChangePasswordCard />
+          <div className="mt-6 rounded-2xl border border-white/10 bg-white/[0.02] p-5 lg:mt-6">
+            <p className="text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-slate-500">
+              Account
+            </p>
+            <p className="mt-2 text-[0.82rem] text-slate-300">
+              Signed in as{" "}
+              <span className="font-medium text-white">
+                {session.user.email}
+              </span>
+            </p>
+            <p className="mt-1.5 text-[0.76rem] leading-relaxed text-slate-500">
+              This is the only account that can open the admin panel. Public
+              sign-up is disabled, so no visitor can create one.
+            </p>
+          </div>
+        </div>
 
         <p className="mt-6 text-center text-[0.68rem] text-slate-600">
           Billing is calculated on actual time played, rounded up to the next
