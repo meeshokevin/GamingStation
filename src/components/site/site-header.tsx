@@ -37,58 +37,61 @@ export function SiteHeader() {
   }, [open]);
 
   return (
-    <header
-      className={`sticky top-0 z-50 transition-colors duration-300 ${
-        scrolled
-          ? "border-b border-white/10 bg-obsidian/85 backdrop-blur-xl"
-          : "bg-transparent"
-      }`}
-    >
-      <Container className="flex h-16 items-center justify-between gap-4 sm:h-[4.5rem]">
-        <BrandLogo />
+    <>
+      <header
+        className={`sticky top-0 z-50 transition-colors duration-300 ${
+          scrolled
+            ? "border-b border-white/10 bg-obsidian/85 backdrop-blur-xl"
+            : "bg-transparent"
+        }`}
+      >
+        <Container className="flex h-16 items-center justify-between gap-4 sm:h-[4.5rem]">
+          <BrandLogo />
 
-        <nav aria-label="Primary" className="hidden lg:block">
-          <ul className="flex items-center gap-0.5">
-            {siteConfig.nav.map((item) => (
-              <li key={item.href}>
-                <a
-                  href={item.href}
-                  className="rounded-lg px-2.5 py-2 text-[0.82rem] font-medium text-slate-300 transition-colors hover:bg-white/5 hover:text-white"
-                >
-                  {item.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
+          <nav aria-label="Primary" className="hidden lg:block">
+            <ul className="flex items-center gap-0.5">
+              {siteConfig.nav.map((item) => (
+                <li key={item.href}>
+                  <a
+                    href={item.href}
+                    className="rounded-lg px-2.5 py-2 text-[0.82rem] font-medium text-slate-300 transition-colors hover:bg-white/5 hover:text-white"
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
 
-        <div className="hidden items-center gap-2.5 lg:flex">
-          <a
-            href={templateUrl("general")}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-gradient-to-r from-gs-purple to-gs-violet px-4 text-sm font-semibold text-white shadow-[0_8px_28px_-10px_rgba(124,58,237,0.9)] transition-all hover:from-gs-violet hover:to-gs-purple active:scale-[0.98]"
+          <div className="hidden items-center gap-2.5 lg:flex">
+            <a
+              href={templateUrl("general")}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-gradient-to-r from-gs-purple to-gs-violet px-4 text-sm font-semibold text-white shadow-[0_8px_28px_-10px_rgba(124,58,237,0.9)] transition-all hover:from-gs-violet hover:to-gs-purple active:scale-[0.98]"
+            >
+              <WhatsAppIcon className="size-4" />
+              Book on WhatsApp
+            </a>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            aria-label="Open menu"
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            className="grid size-11 place-items-center rounded-xl border border-white/10 bg-white/5 text-white lg:hidden"
           >
-            <WhatsAppIcon className="size-4" />
-            Book on WhatsApp
-          </a>
-        </div>
+            <Menu className="size-5" aria-hidden />
+          </button>
+        </Container>
+      </header>
 
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          aria-label="Open menu"
-          aria-expanded={open}
-          aria-controls="mobile-menu"
-          className="grid size-11 place-items-center rounded-xl border border-white/10 bg-white/5 text-white lg:hidden"
-        >
-          <Menu className="size-5" aria-hidden />
-        </button>
-      </Container>
-
-      {/* Mobile drawer */}
+      {/* Mobile drawer — rendered outside <header> so the header's backdrop-filter
+          (applied when scrolled) can never trap this position:fixed element. */}
       <div
-        className={`fixed inset-0 z-50 lg:hidden ${open ? "" : "pointer-events-none"}`}
+        className={`fixed inset-0 z-[60] lg:hidden ${open ? "" : "pointer-events-none"}`}
         aria-hidden={!open}
       >
         <button
@@ -122,10 +125,7 @@ export function SiteHeader() {
             </button>
           </div>
 
-          <nav
-            aria-label="Mobile"
-            className="flex-1 overflow-y-auto px-4 py-4"
-          >
+          <nav aria-label="Mobile" className="flex-1 overflow-y-auto px-4 py-4">
             <ul className="space-y-1">
               {siteConfig.nav.map((item) => (
                 <li key={item.href}>
@@ -188,6 +188,6 @@ export function SiteHeader() {
           </div>
         </div>
       </div>
-    </header>
+    </>
   );
 }
