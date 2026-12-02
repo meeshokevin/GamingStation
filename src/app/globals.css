@@ -125,3 +125,200 @@
 nextjs-portal {
   display: none !important;
 }
+
+/* ============================================================
+   Gaming Station design tokens
+   ============================================================ */
+@theme {
+  --color-obsidian: #07070d;
+  --color-midnight: #11111b;
+  --color-ink: #0b0b14;
+  --color-gs-purple: #7c3aed;
+  --color-gs-violet: #a855f7;
+  --color-gs-blue: #00a8ff;
+  --color-gs-gold: #facc15;
+  --color-gs-pink: #ec4899;
+  --font-display: var(--font-rajdhani);
+  --font-sans: var(--font-jakarta);
+}
+
+.dark {
+  --background: #07070d;
+  --foreground: #f8fafc;
+  --card: #11111b;
+  --card-foreground: #f8fafc;
+  --popover: #11111b;
+  --popover-foreground: #f8fafc;
+  --primary: #a855f7;
+  --primary-foreground: #0b0b14;
+  --secondary: #1b1b29;
+  --secondary-foreground: #f8fafc;
+  --muted: #1b1b29;
+  --muted-foreground: #94a3b8;
+  --accent: #1b1b29;
+  --accent-foreground: #f8fafc;
+  --destructive: #ef4444;
+  --border: rgba(168, 85, 247, 0.16);
+  --input: rgba(168, 85, 247, 0.22);
+  --ring: #a855f7;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 6.5rem;
+    -webkit-tap-highlight-color: transparent;
+    /* `clip` stops off-canvas drawers from growing the root scroll width */
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: var(--color-obsidian);
+    color: #f8fafc;
+    font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-rajdhani), var(--font-jakarta), sans-serif;
+    letter-spacing: -0.01em;
+  }
+
+  ::selection {
+    background: rgba(168, 85, 247, 0.35);
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline: 2px solid #a855f7;
+    outline-offset: 3px;
+  }
+
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: #07070d; }
+  ::-webkit-scrollbar-thumb {
+    background: #2a1a45;
+    border-radius: 999px;
+    border: 2px solid #07070d;
+  }
+  ::-webkit-scrollbar-thumb:hover { background: #7c3aed; }
+}
+
+/* ============================================================
+   Reusable brand utilities
+   ============================================================ */
+@utility glass {
+  background: linear-gradient(
+    145deg,
+    rgba(23, 20, 38, 0.78) 0%,
+    rgba(12, 12, 22, 0.72) 100%
+  );
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(168, 85, 247, 0.16);
+}
+
+@utility glow-border {
+  box-shadow:
+    0 0 0 1px rgba(168, 85, 247, 0.18),
+    0 18px 60px -24px rgba(124, 58, 237, 0.55);
+}
+
+@utility text-gradient {
+  background: linear-gradient(100deg, #f8fafc 0%, #c4b5fd 45%, #7dd3fc 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility text-gradient-gold {
+  background: linear-gradient(100deg, #facc15 0%, #fb923c 55%, #ec4899 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Animated neon grid backdrop */
+.neon-grid {
+  background-image:
+    linear-gradient(to right, rgba(124, 58, 237, 0.16) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 168, 255, 0.1) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 40%, #000 40%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 40%, #000 40%, transparent 100%);
+  animation: grid-drift 24s linear infinite;
+}
+
+.hero-glow {
+  background:
+    radial-gradient(42rem 30rem at 18% 20%, rgba(124, 58, 237, 0.3), transparent 65%),
+    radial-gradient(36rem 28rem at 82% 30%, rgba(0, 168, 255, 0.18), transparent 65%),
+    radial-gradient(30rem 24rem at 50% 100%, rgba(236, 72, 153, 0.12), transparent 70%);
+}
+
+.card-hover {
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s ease,
+    border-color 0.35s ease;
+  will-change: transform;
+}
+
+.card-hover:hover {
+  transform: translateY(-4px);
+  border-color: rgba(168, 85, 247, 0.45);
+  box-shadow:
+    0 0 0 1px rgba(168, 85, 247, 0.25),
+    0 24px 60px -28px rgba(124, 58, 237, 0.7);
+}
+
+@keyframes grid-drift {
+  from { background-position: 0 0, 0 0; }
+  to { background-position: 64px 64px, 64px 64px; }
+}
+
+@keyframes float-soft {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.55); }
+  70% { box-shadow: 0 0 0 16px rgba(37, 211, 102, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); }
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.animate-float-soft { animation: float-soft 7s ease-in-out infinite; }
+.animate-pulse-ring { animation: pulse-ring 2.6s ease-out infinite; }
+.animate-marquee { animation: marquee 38s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .neon-grid,
+  .animate-float-soft,
+  .animate-pulse-ring,
+  .animate-marquee {
+    animation: none !important;
+  }
+  .card-hover,
+  .card-hover:hover {
+    transition: none;
+    transform: none;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
